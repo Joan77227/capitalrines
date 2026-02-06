@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capital Rines | Catálogo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --black: #111111; --gold: #D4AF37; --white: #FFFFFF; --gold-hover: #f1c40f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background-color: var(--white); color: var(--black); }
+        
+        header { padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; position: sticky; top:0; background: white; z-index: 1000; }
+        .brand { font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; user-select: none; }
+        .brand span { color: var(--gold); }
+        .admin-btn-header { background: none; border: none; color: transparent; padding: 5px 15px; cursor: default; }
+
+        .hero { background: var(--black); color: var(--white); text-align: center; padding: 40px 20px; }
+        .hero h1 { color: var(--gold); font-size: 2rem; margin-bottom: 5px; }
+        .hero p { font-size: 0.9rem; letter-spacing: 3px; font-weight: 300; }
+
+        .search-box { max-width: 600px; margin: 20px auto; padding: 0 20px; position: relative; }
+        .search-input { width: 100%; padding: 12px 40px; border: 1px solid #ddd; border-radius: 30px; outline: none; font-size: 1rem; }
+        .search-icon { position: absolute; left: 35px; top: 14px; color: var(--gold); }
+
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .product-card { border: 1px solid #eee; border-radius: 10px; overflow: hidden; text-align: center; background: white; transition: 0.3s; position: relative; }
+        
+        /* ETIQUETAS */
+        .badge { position: absolute; top: 10px; left: 10px; padding: 5px 12px; border-radius: 5px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; z-index: 5; color: white; }
+        .badge-disponible { background: #2ecc71; }
+        .badge-pocas { background: #f1c40f; color: black; }
+        .badge-agotado { background: #e74c3c; }
+
+        .card-img { width: 100%; height: 260px; object-fit: cover; background: #f9f9f9; }
+        .card-info { padding: 20px; }
+        .card-brand { color: #888; font-size: 0.8rem; text-transform: uppercase; }
+        
+        .price-container { margin: 10px 0; }
+        .old-price { text-decoration: line-through; color: #999; font-size: 1rem; margin-right: 8px; }
+        .card-price { font-size: 1.5rem; font-weight: 700; color: var(--black); }
+        .price-promo { color: #e74c3c; }
+
+        .btn-interest { display: block; width: 100%; padding: 15px; background: var(--gold); color: white; border: none; font-weight: 700; cursor: pointer; text-transform: uppercase; animation: pulse-gold 2s infinite; }
+        @keyframes pulse-gold { 0% { transform: scale(1); } 70% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+        .btn-whatsapp { display: inline-block; background: #25D366; color: white; padding: 12px 25px; border-radius: 30px; text-decoration: none; font-weight: bold; margin-top: 15px; }
+        
+        /* ADMIN UI */
+        .admin-controls { display: none; background: #fff9e6; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid var(--gold); }
+        .admin-options-select { width: 100%; padding: 8px; margin-top: 10px; border-radius: 5px; border: 1px solid #ddd; background: white; }
+        .btn-action-group { display: flex; gap: 5px; margin-top: 10px; }
+        .btn-small { padding: 8px; border-radius: 5px; border: none; cursor: pointer; color: white; font-size: 0.7rem; flex: 1; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: white; width: 100%; max-width: 450px; padding: 30px; border-radius: 12px; position: relative; text-align: center; max-height: 90vh; overflow-y: auto; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; margin-top: 5px; border-radius: 5px; }
+        
+        .upload-area { border: 2px dashed var(--gold); padding: 15px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; background: #fffdf5; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand" id="logoSecret">Capital <span>Rines</span></div>
+        <button id="adminLoginBtn" class="admin-btn-header">Admin</button>
+    </header>
+
+    <section class="hero">
+        <h1>CAPITAL RINES</h1>
+        <p>La colección más fina de rines importados</p>
+    </section>
+
+    <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar marca o modelo...">
+    </div>
+
+    <div class="container">
+        <div id="adminPanel" class="admin-controls">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <strong>MODO ADMIN</strong>
+                <div>
+                    <button onclick="openProductModal()" style="background:var(--black); color:var(--gold); padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">+ NUEVO RIN</button>
+                    <button onclick="logout()" style="background:white; color:red; border:1px solid red; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold; margin-left:5px;">SALIR</button>
+                </div>
+            </div>
+        </div>
+        <div id="productsGrid" class="products-grid"></div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h3>Acceso Privado</h3><br>
+            <input type="password" id="adminPass" placeholder="Clave Maestra" style="width:100%; padding:12px; border-radius:5px; border:1px solid #ddd;"><br><br>
+            <button class="btn-interest" onclick="login()">AUTORIZAR</button>
+            <button onclick="closeModal('loginModal')" style="margin-top:15px; background:none; border:none; color:gray; cursor:pointer;">Cerrar</button>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Detalles del Rin</h3><br>
+            <input type="hidden" id="editId">
+            
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-camera fa-2x" style="color:var(--gold)"></i>
+                <p id="fileName">Toca para subir foto de galería</p>
+                <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(this)">
+            </div>
+
+            <div class="form-group">
+                <label>O link de ImgBB:</label>
+                <input type="text" id="prodImgUrl" placeholder="Pega el link aquí">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <div class="form-group"><input type="text" id="prodBrand" placeholder="Marca"></div>
+                <div class="form-group"><input type="text" id="prodModel" placeholder="Modelo"></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <div class="form-group"><input type="text" id="prodSize" placeholder="Medida"></div>
+                <div class="form-group"><input type="text" id="prodColor" placeholder="Color"></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <div class="form-group"><label>Precio:</label><input type="number" id="prodPrice" placeholder="Base"></div>
+                <div class="form-group"><label>Oferta:</label><input type="number" id="prodPromoPrice" placeholder="Opcional"></div>
+            </div>
+            <button id="saveBtn" class="btn-interest" onclick="saveProduct()">PUBLICAR</button>
+            <button onclick="closeModal('productModal')" style="margin-top:15px; border:none; background:none; color:gray; cursor:pointer;">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="interestModal" class="modal">
+        <div class="modal-content">
+            <div id="interestContent"></div>
+            <div style="margin-top:20px; padding:15px; border:1px dashed var(--gold); border-radius:10px; background:#fffdf5;">
+                <p style="font-size:0.85rem; margin-bottom:5px;"><strong>PASO 1:</strong> Toma una captura de pantalla.</p>
+                <p style="font-size:0.85rem; margin-bottom:15px;"><strong>PASO 2:</strong> Envíala tocando el botón de abajo.</p>
+                <a id="wsBtn" href="#" target="_blank" class="btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> ENVIAR A WHATSAPP
+                </a>
+            </div>
+            <button onclick="closeModal('interestModal')" style="margin-top:20px; border:none; background:none; color:gray; cursor:pointer;">CERRAR</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAWiDQ50fzNIvIwqtu83PuUXkS68z0UPYE",
+            authDomain: "capitalrinesjoan.firebaseapp.com",
+            projectId: "capitalrinesjoan",
+            storageBucket: "capitalrinesjoan.firebasestorage.app",
+            messagingSenderId: "428950576131",
+            appId: "1:428950576131:web:d007675e25df850dcd0236"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        let allProducts = [];
+        let isAdmin = false;
+        let base64Image = "";
+
+        // --- MANEJO DE IMAGEN GALERÍA CON RECORTE ---
+        window.handleFile = (input) => {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const img = new Image();
+                img.src = reader.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 600; canvas.height = 600;
+                    ctx.drawImage(img, 0, 0, 600, 600);
+                    base64Image = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('fileName').innerText = "✅ Imagen lista para subir";
+                };
+            };
+            if(file) reader.readAsDataURL(file);
+        };
+
+        // --- PUERTA SECRETA (2 SEGUNDOS EN EL LOGO) ---
+        let timer;
+        const logo = document.getElementById('logoSecret');
+        const openLogin = () => document.getElementById('loginModal').style.display='flex';
+        logo.addEventListener('mousedown', () => timer = setTimeout(openLogin, 2000));
+        logo.addEventListener('mouseup', () => clearTimeout(timer));
+        logo.addEventListener('touchstart', () => timer = setTimeout(openLogin, 2000));
+        logo.addEventListener('touchend', () => clearTimeout(timer));
+
+        function limpiarLink(texto) {
+            const regex = /https?:\/\/[^\]\s]+\.(?:jpg|png|gif|jpeg|webp)/i;
+            const encontrado = texto.match(regex);
+            return encontrado ? encontrado[0] : texto;
+        }
+
+        window.login = () => {
+            if(document.getElementById('adminPass').value === "joanrines08") {
+                isAdmin = true;
+                document.getElementById('adminPanel').style.display = 'block';
+                closeModal('loginModal');
+                render(allProducts);
+            } else { alert("Clave Incorrecta"); }
+        };
+
+        window.logout = () => { isAdmin = false; document.getElementById('adminPanel').style.display = 'none'; render(allProducts); };
+
+        onSnapshot(collection(db, "products"), (snap) => {
+            allProducts = [];
+            snap.forEach(d => allProducts.push({id: d.id, ...d.data()}));
+            render(allProducts);
+        });
+
+        function render(items) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            items.forEach(p => {
+                const hasPromo = p.promoPrice && p.promoPrice > 0;
+                const statusClass = p.status === 'agotado' ? 'badge-agotado' : (p.status === 'pocas' ? 'badge-pocas' : 'badge-disponible');
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="badge ${statusClass}">${p.status || 'disponible'}</div>
+                    <img src="${p.image}" class="card-img" onerror="this.src='https://via.placeholder.com/300?text=Cargando...'">
+                    <div class="card-info">
+                        <small class="card-brand">${p.brand}</small>
+                        <h3>${p.model}</h3>
+                        <p style="font-size:0.8rem; color:#666;">${p.size} | ${p.color}</p>
+                        <div class="price-container">
+                            ${hasPromo ? `<span class="old-price">$${p.price}</span>` : ''}
+                            <span class="card-price ${hasPromo ? 'price-promo' : ''}">$${hasPromo ? p.promoPrice : p.price} USD</span>
+                        </div>
+                        <button class="btn-interest" onclick="showInterest('${p.id}')">Consultar</button>
+                        ${isAdmin ? `
+                            <select class="admin-options-select" onchange="updateStatus('${p.id}', this.value)">
+                                <option value="disponible" ${p.status==='disponible'?'selected':''}>🟢 Disponible</option>
+                                <option value="pocas" ${p.status==='pocas'?'selected':''}>🟡 Pocas Unidades</option>
+                                <option value="agotado" ${p.status==='agotado'?'selected':''}>🔴 Agotado</option>
+                            </select>
+                            <div class="btn-action-group">
+                                <button class="btn-small" style="background:#2196F3" onclick="editProd('${p.id}')">Editar</button>
+                                <button class="btn-small" style="background:#ff4d4d" onclick="deleteProd('${p.id}')">Borrar</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.updateStatus = async (id, s) => { await updateDoc(doc(db, "products", id), { status: s }); };
+
+        window.saveProduct = async () => {
+            const id = document.getElementById('editId').value;
+            const finalImage = base64Image || limpiarLink(document.getElementById('prodImgUrl').value);
+            const data = {
+                image: finalImage,
+                brand: document.getElementById('prodBrand').value,
+                model: document.getElementById('prodModel').value,
+                size: document.getElementById('prodSize').value,
+                color: document.getElementById('prodColor').value,
+                price: document.getElementById('prodPrice').value,
+                promoPrice: document.getElementById('prodPromoPrice').value || null,
+                status: 'disponible'
+            };
+            if(id) await updateDoc(doc(db, "products", id), data);
+            else await addDoc(collection(db, "products"), data);
+            closeModal('productModal');
+        };
+
+        window.editProd = (id) => {
+            const p = allProducts.find(x => x.id === id);
+            document.getElementById('editId').value = p.id;
+            document.getElementById('prodImgUrl').value = p.image;
+            document.getElementById('prodBrand').value = p.brand;
+            document.getElementById('prodModel').value = p.model;
+            document.getElementById('prodSize').value = p.size;
+            document.getElementById('prodColor').value = p.color;
+            document.getElementById('prodPrice').value = p.price;
+            document.getElementById('prodPromoPrice').value = p.promoPrice || '';
+            document.getElementById('productModal').style.display = 'flex';
+        };
+
+        window.deleteProd = async (id) => { if(confirm("¿Seguro que deseas eliminar este rin?")) await deleteDoc(doc(db, "products", id)); };
+
+        window.showInterest = (id) => {
+            const p = allProducts.find(x => x.id === id);
+            const finalPrice = p.promoPrice && p.promoPrice > 0 ? p.promoPrice : p.price;
+            const msg = encodeURIComponent(`Hola Capital Rines, estoy interesado en este modelo: ${p.brand} ${p.model} ($${finalPrice} USD)`);
+            document.getElementById('interestContent').innerHTML = `
+                <img src="${p.image}" style="width:100%; border-radius:8px; height:200px; object-fit:contain;">
+                <h2 style="margin-top:10px;">${p.brand} ${p.model}</h2>
+                <h3 style="color:var(--gold)">$${finalPrice} USD</h3>
+                <p style="color:#666; font-size:0.9rem;">${p.size} - ${p.color}</p>
+            `;
+            document.getElementById('wsBtn').href = `https://wa.me/5359433219?text=${msg}`;
+            document.getElementById('interestModal').style.display = 'flex';
+        };
+
+        window.closeModal = (id) => { 
+            document.getElementById(id).style.display = 'none'; 
+            base64Image = ""; 
+            document.getElementById('fileName').innerText = "Toca para subir foto de galería";
+        };
+        
+        window.openProductModal = () => { 
+            document.getElementById('editId').value = ''; 
+            document.querySelectorAll('#productModal input').forEach(i => i.value = ''); 
+            document.getElementById('productModal').style.display = 'flex'; 
+        };
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const t = e.target.value.toLowerCase();
+            render(allProducts.filter(p => p.brand.toLowerCase().includes(t) || p.model.toLowerCase().includes(t)));
+        });
+    </script>
+</body>
+</html>
